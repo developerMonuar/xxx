@@ -1,0 +1,25 @@
+import { getPortfolios, getAllTags } from "@/lib/content"
+import { PortfoliosClient } from "./portfolios-client"
+import { SectionHeader } from "@/components/section-header"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Portfolios",
+  description: "Browse portfolios of Bangladeshi developers and designers.",
+}
+
+export default function PortfoliosPage() {
+  const portfolios = getPortfolios()
+  const allTags = getAllTags()
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <SectionHeader
+        title="Developer Portfolios"
+        subtitle="Discover talented developers and designers from Bangladesh."
+        className="mb-8"
+      />
+      <PortfoliosClient portfolios={portfolios} allTags={allTags} />
+    </div>
+  )
+}
