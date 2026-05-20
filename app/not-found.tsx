@@ -16,8 +16,8 @@ export default function NotFound() {
           Page Not Found
         </h2>
         <p className="mx-auto max-w-md text-muted-foreground">
-          Oops! The page you are looking for doesn't exist, has been removed, or
-          is temporarily unavailable.
+          Oops! The page you are looking for doesn&apos;t exist, has been
+          removed, or is temporarily unavailable.
         </p>
       </div>
       <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

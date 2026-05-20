@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Code2, Globe } from "lucide-react"
+import { Code2 } from "lucide-react"
 import { Icons } from "@/components/icons"
 
 const footerLinks = {

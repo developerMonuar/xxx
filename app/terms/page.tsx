@@ -59,9 +59,9 @@ export default function TermsPage() {
           3. Disclaimer
         </h2>
         <p>
-          The materials on this website are provided on an 'as is' basis.
-          browse.pro.bd makes no warranties, expressed or implied, and hereby
-          disclaims and negates all other warranties including, without
+          The materials on this website are provided on an &apos;as is&apos;
+          basis. browse.pro.bd makes no warranties, expressed or implied, and
+          hereby disclaims and negates all other warranties including, without
           limitation, implied warranties of merchantability, fitness for a
           particular purpose, or non-infringement of intellectual property.
         </p>

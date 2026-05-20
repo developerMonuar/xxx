@@ -1,7 +1,7 @@
 import { getProjectBySlug, getProjects, getRelatedItems } from "@/lib/content"
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
-import { Globe, User, Calendar, Tag as TagIcon } from "lucide-react"
+import { Globe, User, Tag as TagIcon } from "lucide-react"
 import { Tag } from "@/components/tag"
 import { MDXContent } from "@/components/mdx-content"
 import { cn } from "@/lib/utils"

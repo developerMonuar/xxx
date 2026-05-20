@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState } from "react"
 import { Search, X } from "lucide-react"
 import { Tag } from "@/components/tag"
-import { cn } from "@/lib/utils"
 
 interface FilterBarProps {
   allTags: string[]

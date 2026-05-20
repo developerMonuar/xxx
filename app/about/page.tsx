@@ -45,14 +45,15 @@ export default function AboutPage() {
         </p>
         <p className="mt-4 text-muted-foreground">
           <code>browse.pro.bd</code> was created to solve this problem. It acts
-          as a curated "Awesome List" combined with a developer showcase.
+          as a curated &quot;Awesome List&quot; combined with a developer
+          showcase.
         </p>
 
         <h2 className="mt-12 text-2xl font-semibold text-foreground">
           Open Source Philosophy
         </h2>
         <p className="mt-4 text-muted-foreground">
-          We believe in the power of open source. That's why this entire
+          We believe in the power of open source. That&apos;s why this entire
           platform is open-source and database-free. Every project, portfolio,
           tool, and library listed on the site is a Markdown file in our GitHub
           repository.

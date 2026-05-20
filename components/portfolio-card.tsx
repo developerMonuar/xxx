@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Globe, User } from "lucide-react"
+import { Globe } from "lucide-react"
 import { Icons } from "@/components/icons"
 import { Tag } from "@/components/tag"
 import type { Portfolio } from "@/types"

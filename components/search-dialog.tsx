@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client"
 
 import * as React from "react"
@@ -20,11 +21,29 @@ interface SearchResult {
   excerpt: string
 }
 
+interface PagefindSearchResult {
+  id: string
+  data: () => Promise<{
+    url: string
+    meta: {
+      title: string
+    }
+    excerpt: string
+  }>
+}
+
+interface PagefindInstance {
+  init: () => Promise<void>
+  search: (query: string) => Promise<{
+    results: PagefindSearchResult[]
+  }>
+}
+
 export function SearchDialog() {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [results, setResults] = React.useState<SearchResult[]>([])
-  const [pagefind, setPagefind] = React.useState<any>(null)
+  const [pagefind, setPagefind] = React.useState<PagefindInstance | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
 
   // Listen for Cmd+K or Ctrl+K
@@ -69,7 +88,7 @@ export function SearchDialog() {
         const search = await pagefind.search(query)
         const topResults = search.results.slice(0, 5)
         const loadedResults = await Promise.all(
-          topResults.map(async (r: any) => {
+          topResults.map(async (r) => {
             const data = await r.data()
             return {
               id: r.id,
@@ -131,7 +150,7 @@ export function SearchDialog() {
             )}
             {pagefind && query && results.length === 0 && !isLoading && (
               <div className="py-6 text-center text-sm text-muted-foreground">
-                No results found for "{query}".
+                No results found for &quot;{query}&quot;.
               </div>
             )}
             {isLoading && (

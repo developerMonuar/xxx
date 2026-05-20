@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 import { SectionHeader } from "@/components/section-header"
-import { FileText, CheckCircle2 } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 import { Icons } from "@/components/icons"
 import Link from "next/link"
 
@@ -87,7 +87,7 @@ export default function SubmitPage() {
           Example MDX Template
         </h3>
         <p className="text-muted-foreground">
-          Here's what a project submission looks like:
+          Here&apos;s what a project submission looks like:
         </p>
 
         <pre className="mt-4 overflow-x-auto rounded-xl border border-border bg-muted/50 p-4 text-sm">
