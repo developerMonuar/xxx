@@ -44,10 +44,8 @@ export function SearchDialog() {
     if (open && !pagefind) {
       const initPagefind = async () => {
         try {
-          // @ts-ignore
-          const pf = await import(
-            /* webpackIgnore: true */ "/pagefind/pagefind.js"
-          )
+          const pagefindPath = "/pagefind/pagefind.js"
+          const pf = await import(/* webpackIgnore: true */ pagefindPath)
           await pf.init()
           setPagefind(pf)
         } catch (e) {
