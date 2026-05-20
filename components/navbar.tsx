@@ -6,7 +6,7 @@ import { useState } from "react"
 import { Menu, X, Code2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { SearchDialog } from "@/components/search-dialog"
+import { SearchTrigger } from "@/components/search-dialog"
 
 const navLinks = [
   { href: "/projects", label: "Projects" },
@@ -51,7 +51,7 @@ export function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-2 md:flex">
-          <SearchDialog />
+          <SearchTrigger />
           <Link
             href="/submit"
             className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
@@ -63,7 +63,7 @@ export function Navbar() {
 
         {/* Mobile */}
         <div className="flex items-center gap-2 md:hidden">
-          <SearchDialog />
+          <SearchTrigger />
           <ThemeToggle />
           <button
             onClick={() => setOpen((v) => !v)}

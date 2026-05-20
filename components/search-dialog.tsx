@@ -39,6 +39,26 @@ interface PagefindInstance {
   }>
 }
 
+export function SearchTrigger() {
+  const handleOpen = () => {
+    window.dispatchEvent(new CustomEvent("open-search"))
+  }
+  const shortcut = navigator.platform.includes("Mac") ? "⌘K" : "Ctrl+K"
+
+  return (
+    <button
+      onClick={handleOpen}
+      className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted"
+    >
+      <Search className="h-3.5 w-3.5" />
+      <span>Search...</span>
+      <kbd className="pointer-events-none hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium select-none sm:inline-block">
+        {shortcut}
+      </kbd>
+    </button>
+  )
+}
+
 export function SearchDialog() {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
@@ -46,8 +66,9 @@ export function SearchDialog() {
   const [pagefind, setPagefind] = React.useState<PagefindInstance | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
 
-  // Listen for Cmd+K or Ctrl+K
+  // Listen for Cmd+K, Ctrl+K, and custom open event
   React.useEffect(() => {
+    const handleOpen = () => setOpen(true)
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
@@ -55,7 +76,11 @@ export function SearchDialog() {
       }
     }
     document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
+    window.addEventListener("open-search", handleOpen)
+    return () => {
+      document.removeEventListener("keydown", down)
+      window.removeEventListener("open-search", handleOpen)
+    }
   }, [])
 
   // Initialize Pagefind when the dialog opens
@@ -115,77 +140,64 @@ export function SearchDialog() {
   }
 
   return (
-    <>
-      <button
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted"
-      >
-        <Search className="h-3.5 w-3.5" />
-        <span>Search...</span>
-        <kbd className="pointer-events-none hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium select-none sm:inline-block">
-          ⌘K
-        </kbd>
-      </button>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-xl gap-0 overflow-hidden border-border bg-background p-0">
-          <DialogHeader className="border-b border-border p-4">
-            <DialogTitle className="sr-only">Search database</DialogTitle>
-            <div className="flex items-center gap-2">
-              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, portfolios, tools, libraries..."
-                className="h-9 border-0 bg-transparent px-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-                autoFocus
-              />
-            </div>
-          </DialogHeader>
-          <div className="max-h-[300px] overflow-y-auto p-2">
-            {!pagefind && open && (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                Initializing search engine...
-              </div>
-            )}
-            {pagefind && query && results.length === 0 && !isLoading && (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                No results found for &quot;{query}&quot;.
-              </div>
-            )}
-            {isLoading && (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                Searching...
-              </div>
-            )}
-            {results.length > 0 && (
-              <div className="space-y-1">
-                {results.map((result) => (
-                  <Link
-                    key={result.id}
-                    href={cleanUrl(result.url)}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg p-3 text-left transition-colors hover:bg-muted"
-                  >
-                    <div className="text-sm font-medium text-foreground">
-                      {result.meta.title}
-                    </div>
-                    <div
-                      className="mt-1 line-clamp-2 text-xs text-muted-foreground"
-                      dangerouslySetInnerHTML={{ __html: result.excerpt }}
-                    />
-                  </Link>
-                ))}
-              </div>
-            )}
-            {!query && pagefind && (
-              <div className="py-6 text-center text-xs text-muted-foreground">
-                Type to start searching...
-              </div>
-            )}
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-xl gap-0 overflow-hidden border-border bg-background p-0">
+        <DialogHeader className="border-b border-border p-4">
+          <DialogTitle className="sr-only">Search database</DialogTitle>
+          <div className="flex items-center gap-2">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search projects, portfolios, tools, libraries..."
+              className="h-9 border-0 bg-transparent px-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              autoFocus
+            />
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        </DialogHeader>
+        <div className="max-h-[300px] overflow-y-auto p-2">
+          {!pagefind && open && (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              Initializing search engine...
+            </div>
+          )}
+          {pagefind && query && results.length === 0 && !isLoading && (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              No results found for &quot;{query}&quot;.
+            </div>
+          )}
+          {isLoading && (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              Searching...
+            </div>
+          )}
+          {results.length > 0 && (
+            <div className="space-y-1">
+              {results.map((result) => (
+                <Link
+                  key={result.id}
+                  href={cleanUrl(result.url)}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-lg p-3 text-left transition-colors hover:bg-muted"
+                >
+                  <div className="text-sm font-medium text-foreground">
+                    {result.meta.title}
+                  </div>
+                  <div
+                    className="mt-1 line-clamp-2 text-xs text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: result.excerpt }}
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
+          {!query && pagefind && (
+            <div className="py-6 text-center text-xs text-muted-foreground">
+              Type to start searching...
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
