@@ -1,9 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { FilterBar } from "@/components/filter-bar"
 import { ToolCard } from "@/components/tool-card"
+import { Pagination } from "@/components/pagination"
 import type { Tool } from "@/types"
+
+const ITEMS_PER_PAGE = 12
 
 export function ToolsClient({
   tools,
@@ -13,6 +17,18 @@ export function ToolsClient({
   allTags: string[]
 }) {
   const [filtered, setFiltered] = useState<Tool[]>(tools)
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  
+  const pageParam = searchParams.get("page")
+  const currentPage = pageParam ? parseInt(pageParam, 10) : 1
+
+  function handlePageChange(newPage: number) {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("page", newPage.toString())
+    router.push(`${pathname}?${params.toString()}`, { scroll: true })
+  }
 
   function handleFilter(query: string, selectedTags: string[]) {
     let result = tools
@@ -31,7 +47,14 @@ export function ToolsClient({
       )
     }
     setFiltered(result)
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("page")
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
+
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+  const paginatedTools = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE)
 
   return (
     <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr]">
@@ -44,12 +67,19 @@ export function ToolsClient({
         />
       </aside>
       <main>
-        {filtered.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
+        {paginatedTools.length > 0 ? (
+          <>
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {paginatedTools.map((tool) => (
+                <ToolCard key={tool.slug} tool={tool} />
+              ))}
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </>
         ) : (
           <div className="rounded-xl border border-dashed border-border p-12 text-center">
             <p className="text-muted-foreground">

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getProjects, getAllTags } from "@/lib/content"
 import { ProjectsClient } from "./projects-client"
 import { SectionHeader } from "@/components/section-header"
@@ -19,7 +20,9 @@ export default function ProjectsPage() {
         subtitle="Open-source apps, tools, and platforms from the community."
         className="mb-8"
       />
-      <ProjectsClient projects={projects} allTags={allTags} />
+      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+        <ProjectsClient projects={projects} allTags={allTags} />
+      </Suspense>
     </div>
   )
 }

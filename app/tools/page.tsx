@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getTools, getAllTags } from "@/lib/content"
 import { ToolsClient } from "./tools-client"
 import { SectionHeader } from "@/components/section-header"
@@ -20,7 +21,9 @@ export default function ToolsPage() {
         subtitle="Free utilities, generators, and APIs to make your life easier."
         className="mb-8"
       />
-      <ToolsClient tools={tools} allTags={allTags} />
+      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+        <ToolsClient tools={tools} allTags={allTags} />
+      </Suspense>
     </div>
   )
 }

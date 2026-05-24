@@ -1,9 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { FilterBar } from "@/components/filter-bar"
 import { PortfolioCard } from "@/components/portfolio-card"
+import { Pagination } from "@/components/pagination"
 import type { Portfolio } from "@/types"
+
+const ITEMS_PER_PAGE = 12
 
 export function PortfoliosClient({
   portfolios,
@@ -13,6 +17,18 @@ export function PortfoliosClient({
   allTags: string[]
 }) {
   const [filtered, setFiltered] = useState<Portfolio[]>(portfolios)
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  
+  const pageParam = searchParams.get("page")
+  const currentPage = pageParam ? parseInt(pageParam, 10) : 1
+
+  function handlePageChange(newPage: number) {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("page", newPage.toString())
+    router.push(`${pathname}?${params.toString()}`, { scroll: true })
+  }
 
   function handleFilter(query: string, selectedTags: string[]) {
     let result = portfolios
@@ -31,7 +47,14 @@ export function PortfoliosClient({
       )
     }
     setFiltered(result)
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("page")
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
+
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+  const paginatedPortfolios = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE)
 
   return (
     <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr]">
@@ -44,12 +67,19 @@ export function PortfoliosClient({
         />
       </aside>
       <main>
-        {filtered.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((portfolio) => (
-              <PortfolioCard key={portfolio.slug} portfolio={portfolio} />
-            ))}
-          </div>
+        {paginatedPortfolios.length > 0 ? (
+          <>
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {paginatedPortfolios.map((portfolio) => (
+                <PortfolioCard key={portfolio.slug} portfolio={portfolio} />
+              ))}
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </>
         ) : (
           <div className="rounded-xl border border-dashed border-border p-12 text-center">
             <p className="text-muted-foreground">

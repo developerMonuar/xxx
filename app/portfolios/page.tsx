@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getPortfolios, getAllTags } from "@/lib/content"
 import { PortfoliosClient } from "./portfolios-client"
 import { SectionHeader } from "@/components/section-header"
@@ -19,7 +20,9 @@ export default function PortfoliosPage() {
         subtitle="Discover talented developers and designers from Bangladesh."
         className="mb-8"
       />
-      <PortfoliosClient portfolios={portfolios} allTags={allTags} />
+      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+        <PortfoliosClient portfolios={portfolios} allTags={allTags} />
+      </Suspense>
     </div>
   )
 }

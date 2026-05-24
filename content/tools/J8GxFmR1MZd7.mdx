@@ -1,0 +1,36 @@
+---
+title: "Bangla Text Tools"
+description: "Online utilities for Bangladeshi developers: Bangla Unicode converter, Bijoy keyboard mapper, font converter, and romanizer."
+website: "https://banglatools.dev"
+github: "https://github.com/example/bangla-text-tools"
+author: "Karim Uddin"
+tags:
+  - tool
+  - bangla
+  - unicode
+  - text
+  - free
+featured: true
+free: true
+year: 2025
+---
+
+# Bangla Text Tools
+
+A suite of free text utilities for working with the Bangla language programmatically.
+
+## Tools Available
+
+- **Unicode Converter** — Convert Bijoy text to Unicode
+- **Romanizer** — Transliterate Bangla to Roman script
+- **Font Mapper** — Map between legacy Bangla fonts
+- **Text Normalizer** — Normalize mixed Bangla encodings
+
+## Usage as API
+
+All tools are available via a simple REST API:
+
+```bash
+curl -X POST https://banglatools.dev/api/romanize \
+  -d '{"text": "আমার সোনার বাংলা"}'
+```

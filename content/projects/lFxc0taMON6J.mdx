@@ -1,0 +1,41 @@
+---
+title: "BanglaPay SDK"
+description: "An open-source Node.js SDK that unifies bKash, Nagad, and Rocket payment gateways under a single, clean API."
+github: "https://github.com/example/banglapay-sdk"
+website: "https://banglapay.dev"
+author: "Tanvir Islam"
+tags:
+  - sdk
+  - nodejs
+  - payments
+  - bkash
+  - nagad
+  - open-source
+featured: true
+status: active
+year: 2026
+---
+
+# BanglaPay SDK
+
+Stop writing separate integrations for every Bangladeshi payment gateway. BanglaPay SDK gives you one unified API.
+
+## Supported Gateways
+
+- ✅ bKash
+- ✅ Nagad
+- ✅ Rocket
+- 🔜 DBBL Nexus Pay
+
+## Quick Start
+
+```js
+import { BanglaPay } from 'banglapay-sdk'
+
+const pay = new BanglaPay({ gateway: 'bkash', ...credentials })
+const session = await pay.createPayment({ amount: 500, orderId: 'order-1' })
+```
+
+## Why This Exists
+
+Every Bangladeshi startup was writing the same fragile gateway integrations. This solves it once, for everyone.

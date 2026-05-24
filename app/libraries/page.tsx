@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getLibraries, getAllTags } from "@/lib/content"
 import { LibrariesClient } from "./libraries-client"
 import { SectionHeader } from "@/components/section-header"
@@ -20,7 +21,9 @@ export default function LibrariesPage() {
         subtitle="Open-source npm packages, SDKs, and UI kits."
         className="mb-8"
       />
-      <LibrariesClient libraries={libraries} allTags={allTags} />
+      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+        <LibrariesClient libraries={libraries} allTags={allTags} />
+      </Suspense>
     </div>
   )
 }

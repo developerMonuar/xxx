@@ -1,0 +1,43 @@
+---
+title: "BD Address Parser"
+description: "A Node.js/Python library to parse, normalize, and validate Bangladeshi postal addresses — division, district, upazila, and union."
+github: "https://github.com/example/bd-address-parser"
+npm: "https://www.npmjs.com/package/bd-address-parser"
+author: "Tanvir Islam"
+tags:
+  - library
+  - nodejs
+  - python
+  - address
+  - geo
+featured: true
+year: 2025
+---
+
+# BD Address Parser
+
+Parse messy Bangladeshi address strings into clean, structured data.
+
+## Installation
+
+```bash
+npm install bd-address-parser
+# or
+pip install bd-address-parser
+```
+
+## Usage
+
+```js
+import { parseAddress } from 'bd-address-parser'
+
+const result = parseAddress('Mirpur 10, Dhaka-1216')
+// { division: 'Dhaka', district: 'Dhaka', area: 'Mirpur', postCode: '1216' }
+```
+
+## Coverage
+
+- All 8 divisions
+- All 64 districts
+- 492 upazilas
+- 4,571 unions

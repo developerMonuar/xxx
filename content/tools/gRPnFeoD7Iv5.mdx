@@ -1,0 +1,45 @@
+---
+title: "NID Verify API"
+description: "A developer tool and API to validate Bangladeshi National ID card numbers and extract basic metadata — completely free."
+website: "https://nidverify.dev"
+github: "https://github.com/example/nid-verify"
+author: "Rahim Hossain"
+tags:
+  - api
+  - nid
+  - validation
+  - tool
+  - free
+featured: true
+free: true
+year: 2025
+---
+
+# NID Verify API
+
+Stop guessing. Validate Bangladeshi NID numbers instantly with this free API.
+
+## What It Does
+
+- Validates NID number format and checksum
+- Extracts birth year and district from NID
+- Returns confidence score
+
+## Free to Use
+
+No API key required. Rate limited to 100 requests/minute per IP.
+
+```bash
+curl https://nidverify.dev/api/validate?nid=1234567890123
+```
+
+## Response
+
+```json
+{
+  "valid": true,
+  "birthYear": 1995,
+  "district": "Dhaka",
+  "confidence": 0.97
+}
+```
