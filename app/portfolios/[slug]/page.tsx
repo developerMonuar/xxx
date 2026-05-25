@@ -16,7 +16,10 @@ import Link from "next/link"
 
 export async function generateStaticParams() {
   const portfolios = getPortfolios()
-  return portfolios.map((p) => ({ slug: p.slug }))
+  return portfolios.map((p) => ({ 
+    slug: p.slug,
+    "/portfolios/[slug]": p.slug 
+  }))
 }
 
 export async function generateMetadata({

@@ -8,6 +8,8 @@ import { Icons } from "@/components/icons"
 import { ToolCard } from "@/components/tool-card"
 import Link from "next/link"
 
+export const dynamicParams = false
+
 export async function generateStaticParams() {
   const tools = getTools()
   return tools.map((t) => ({ slug: t.slug }))

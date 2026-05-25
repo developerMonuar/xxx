@@ -56,7 +56,9 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1" data-pagefind-body>
+            {children}
+          </main>
           <Footer />
           <SearchDialog />
         </ThemeProvider>

@@ -8,6 +8,8 @@ import { Icons } from "@/components/icons"
 import { LibraryCard } from "@/components/library-card"
 import Link from "next/link"
 
+export const dynamicParams = false
+
 export async function generateStaticParams() {
   const libs = getLibraries()
   return libs.map((l) => ({ slug: l.slug }))
