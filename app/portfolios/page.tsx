@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   description: "Browse portfolios of Bangladeshi developers and designers.",
 }
 
-export default function PortfoliosPage() {
-  const portfolios = getPortfolios()
-  const allTags = getAllTags()
+export default async function PortfoliosPage() {
+  const portfolios = await getPortfolios()
+  const allTags = await getAllTags()
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -20,7 +20,13 @@ export default function PortfoliosPage() {
         subtitle="Discover talented developers and designers from Bangladesh."
         className="mb-8"
       />
-      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="py-12 text-center text-muted-foreground">
+            Loading...
+          </div>
+        }
+      >
         <PortfoliosClient portfolios={portfolios} allTags={allTags} />
       </Suspense>
     </div>

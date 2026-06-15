@@ -1,33 +1,46 @@
 import { MetadataRoute } from "next"
-import { getProjects, getPortfolios, getTools, getLibraries } from "@/lib/content"
+import {
+  getProjects,
+  getPortfolios,
+  getTools,
+  getLibraries,
+} from "@/lib/content"
 
 export const dynamic = "force-static"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://browse.pro.bd"
 
-  const projects = getProjects().map((p) => ({
+  const [projectsList, portfoliosList, toolsList, librariesList] =
+    await Promise.all([
+      getProjects(),
+      getPortfolios(),
+      getTools(),
+      getLibraries(),
+    ])
+
+  const projects = projectsList.map((p) => ({
     url: `${baseUrl}/projects/${p.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }))
 
-  const portfolios = getPortfolios().map((p) => ({
+  const portfolios = portfoliosList.map((p) => ({
     url: `${baseUrl}/portfolios/${p.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }))
 
-  const tools = getTools().map((t) => ({
+  const tools = toolsList.map((t) => ({
     url: `${baseUrl}/tools/${t.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }))
 
-  const libraries = getLibraries().map((l) => ({
+  const libraries = librariesList.map((l) => ({
     url: `${baseUrl}/libraries/${l.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,

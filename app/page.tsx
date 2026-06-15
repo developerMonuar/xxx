@@ -17,13 +17,13 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Icons } from "@/components/icons"
 
-export default function HomePage() {
-  const projects = getProjects()
-  const portfolios = getPortfolios()
-  const tools = getTools()
-  const libraries = getLibraries()
-  const stats = getSiteStats()
-  const allTags = getAllTags().slice(0, 20)
+export default async function HomePage() {
+  const projects = await getProjects()
+  const portfolios = await getPortfolios()
+  const tools = await getTools()
+  const libraries = await getLibraries()
+  const stats = await getSiteStats()
+  const allTags = (await getAllTags()).slice(0, 20)
 
   const featuredProjects = projects.filter((p) => p.featured).slice(0, 3)
   const latestProjects = projects.slice(0, 6)

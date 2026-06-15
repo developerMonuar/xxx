@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import type { Project, Portfolio, Tool, Library } from "@/types"
+import { fetchRepoStats, fetchUserStats } from "@/lib/github"
 
 const contentDir = path.join(process.cwd(), "content")
 
@@ -17,15 +18,20 @@ function readDir(folder: string): string[] {
     .filter((f) => f.endsWith(".mdx") || f.endsWith(".md"))
 }
 
-export function getProjects(): Project[] {
+export async function getProjects(): Promise<Project[]> {
   const files = readDir("projects")
-  return files
-    .map((file) => {
+  const items = await Promise.all(
+    files.map(async (file) => {
       const raw = fs.readFileSync(
         path.join(contentDir, "projects", file),
         "utf-8"
       )
       const { data, content } = matter(raw)
+      const githubStats =
+        data.githubStats ||
+        (data.github
+          ? await fetchRepoStats(data.github)
+          : { stars: 0, forks: 0, lastUpdated: null })
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -39,24 +45,34 @@ export function getProjects(): Project[] {
         year: data.year ?? new Date().getFullYear(),
         coverImage: data.coverImage,
         content,
+        githubStats,
       } as Project
     })
-    .sort((a, b) => b.year - a.year)
+  )
+  return items.sort((a, b) => b.year - a.year)
 }
 
-export function getProjectBySlug(slug: string): Project | undefined {
-  return getProjects().find((p) => p.slug === slug)
+export async function getProjectBySlug(
+  slug: string
+): Promise<Project | undefined> {
+  const all = await getProjects()
+  return all.find((p) => p.slug === slug)
 }
 
-export function getPortfolios(): Portfolio[] {
+export async function getPortfolios(): Promise<Portfolio[]> {
   const files = readDir("portfolios")
-  return files
-    .map((file) => {
+  const items = await Promise.all(
+    files.map(async (file) => {
       const raw = fs.readFileSync(
         path.join(contentDir, "portfolios", file),
         "utf-8"
       )
       const { data, content } = matter(raw)
+      const githubStats =
+        data.githubStats ||
+        (data.github
+          ? await fetchUserStats(data.github)
+          : { totalStars: 0, followers: 0 })
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -72,21 +88,31 @@ export function getPortfolios(): Portfolio[] {
         featured: data.featured ?? false,
         year: data.year ?? new Date().getFullYear(),
         content,
+        githubStats,
       } as Portfolio
     })
-    .sort((a, b) => b.year - a.year)
+  )
+  return items.sort((a, b) => b.year - a.year)
 }
 
-export function getPortfolioBySlug(slug: string): Portfolio | undefined {
-  return getPortfolios().find((p) => p.slug === slug)
+export async function getPortfolioBySlug(
+  slug: string
+): Promise<Portfolio | undefined> {
+  const all = await getPortfolios()
+  return all.find((p) => p.slug === slug)
 }
 
-export function getTools(): Tool[] {
+export async function getTools(): Promise<Tool[]> {
   const files = readDir("tools")
-  return files
-    .map((file) => {
+  const items = await Promise.all(
+    files.map(async (file) => {
       const raw = fs.readFileSync(path.join(contentDir, "tools", file), "utf-8")
       const { data, content } = matter(raw)
+      const githubStats =
+        data.githubStats ||
+        (data.github
+          ? await fetchRepoStats(data.github)
+          : { stars: 0, forks: 0, lastUpdated: null })
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -100,24 +126,32 @@ export function getTools(): Tool[] {
         year: data.year ?? new Date().getFullYear(),
         coverImage: data.coverImage,
         content,
+        githubStats,
       } as Tool
     })
-    .sort((a, b) => b.year - a.year)
+  )
+  return items.sort((a, b) => b.year - a.year)
 }
 
-export function getToolBySlug(slug: string): Tool | undefined {
-  return getTools().find((t) => t.slug === slug)
+export async function getToolBySlug(slug: string): Promise<Tool | undefined> {
+  const all = await getTools()
+  return all.find((t) => t.slug === slug)
 }
 
-export function getLibraries(): Library[] {
+export async function getLibraries(): Promise<Library[]> {
   const files = readDir("libraries")
-  return files
-    .map((file) => {
+  const items = await Promise.all(
+    files.map(async (file) => {
       const raw = fs.readFileSync(
         path.join(contentDir, "libraries", file),
         "utf-8"
       )
       const { data, content } = matter(raw)
+      const githubStats =
+        data.githubStats ||
+        (data.github
+          ? await fetchRepoStats(data.github)
+          : { stars: 0, forks: 0, lastUpdated: null })
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -129,21 +163,33 @@ export function getLibraries(): Library[] {
         featured: data.featured ?? false,
         year: data.year ?? new Date().getFullYear(),
         content,
+        githubStats,
       } as Library
     })
-    .sort((a, b) => b.year - a.year)
+  )
+  return items.sort((a, b) => b.year - a.year)
 }
 
-export function getLibraryBySlug(slug: string): Library | undefined {
-  return getLibraries().find((l) => l.slug === slug)
+export async function getLibraryBySlug(
+  slug: string
+): Promise<Library | undefined> {
+  const all = await getLibraries()
+  return all.find((l) => l.slug === slug)
 }
 
-export function getAllTags(): string[] {
-  const projects = getProjects().flatMap((p) => p.tags)
-  const portfolios = getPortfolios().flatMap((p) => p.tags)
-  const tools = getTools().flatMap((t) => t.tags)
-  const libraries = getLibraries().flatMap((l) => l.tags)
-  const all = [...projects, ...portfolios, ...tools, ...libraries]
+export async function getAllTags(): Promise<string[]> {
+  const [projects, portfolios, tools, libraries] = await Promise.all([
+    getProjects(),
+    getPortfolios(),
+    getTools(),
+    getLibraries(),
+  ])
+  const all = [
+    ...projects.flatMap((p) => p.tags),
+    ...portfolios.flatMap((p) => p.tags),
+    ...tools.flatMap((t) => t.tags),
+    ...libraries.flatMap((l) => l.tags),
+  ]
   const counts: Record<string, number> = {}
   all.forEach((tag) => {
     counts[tag] = (counts[tag] ?? 0) + 1
@@ -153,20 +199,24 @@ export function getAllTags(): string[] {
     .map(([tag]) => tag)
 }
 
-export function getSiteStats() {
+export async function getSiteStats() {
+  const [projects, portfolios, tools, libraries] = await Promise.all([
+    getProjects(),
+    getPortfolios(),
+    getTools(),
+    getLibraries(),
+  ])
   return {
-    projects: getProjects().length,
-    portfolios: getPortfolios().length,
-    tools: getTools().length,
-    libraries: getLibraries().length,
+    projects: projects.length,
+    portfolios: portfolios.length,
+    tools: tools.length,
+    libraries: libraries.length,
   }
 }
 
-export function getRelatedItems<T extends { slug: string; tags: string[] }>(
-  currentItem: T,
-  allItems: T[],
-  limit: number = 3
-): T[] {
+export async function getRelatedItems<
+  T extends { slug: string; tags: string[] },
+>(currentItem: T, allItems: T[], limit: number = 3): Promise<T[]> {
   return allItems
     .filter((item) => item.slug !== currentItem.slug)
     .map((item) => {

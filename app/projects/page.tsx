@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   description: "Browse open-source projects built by Bangladeshi developers.",
 }
 
-export default function ProjectsPage() {
-  const projects = getProjects()
-  const allTags = getAllTags()
+export default async function ProjectsPage() {
+  const projects = await getProjects()
+  const allTags = await getAllTags()
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -20,7 +20,13 @@ export default function ProjectsPage() {
         subtitle="Open-source apps, tools, and platforms from the community."
         className="mb-8"
       />
-      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="py-12 text-center text-muted-foreground">
+            Loading...
+          </div>
+        }
+      >
         <ProjectsClient projects={projects} allTags={allTags} />
       </Suspense>
     </div>

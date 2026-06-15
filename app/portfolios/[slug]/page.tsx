@@ -5,8 +5,7 @@ import {
 } from "@/lib/content"
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
-import { Globe } from "lucide-react"
-
+import { Globe, Star, Users } from "lucide-react"
 import { Icons } from "@/components/icons"
 import { Tag } from "@/components/tag"
 import { MDXContent } from "@/components/mdx-content"
@@ -15,10 +14,9 @@ import { PortfolioCard } from "@/components/portfolio-card"
 import Link from "next/link"
 
 export async function generateStaticParams() {
-  const portfolios = getPortfolios()
-  return portfolios.map((p) => ({ 
+  const portfolios = await getPortfolios()
+  return portfolios.map((p) => ({
     slug: p.slug,
-    "/portfolios/[slug]": p.slug 
   }))
 }
 
@@ -28,10 +26,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const resolvedParams = await params
-  const portfolio = getPortfolioBySlug(resolvedParams.slug)
-
+  const portfolio = await getPortfolioBySlug(resolvedParams.slug)
   if (!portfolio) return {}
-
   return {
     title: portfolio.name,
     description: portfolio.description,
@@ -44,13 +40,14 @@ export default async function PortfolioDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const resolvedParams = await params
-  const portfolio = getPortfolioBySlug(resolvedParams.slug)
-
+  const portfolio = await getPortfolioBySlug(resolvedParams.slug)
   if (!portfolio) notFound()
 
-  const relatedPortfolios = getRelatedItems(portfolio, getPortfolios(), 2)
+  const allPortfolios = await getPortfolios()
+  const relatedPortfolios = await getRelatedItems(portfolio, allPortfolios, 2)
+  const githubStats = portfolio.githubStats
 
-  const typeColors = {
+  const typeColors: Record<typeof portfolio.type, string> = {
     frontend: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
     backend: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
     fullstack: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
@@ -85,7 +82,6 @@ export default async function PortfolioDetailPage({
                   <h1 className="text-2xl font-bold tracking-tight">
                     {portfolio.name}
                   </h1>
-
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">
                     {portfolio.description}
                   </p>
@@ -105,7 +101,6 @@ export default async function PortfolioDetailPage({
                   <Globe className="h-4 w-4" />
                 </Link>
               )}
-
               {portfolio.github && (
                 <Link
                   href={portfolio.github}
@@ -116,7 +111,6 @@ export default async function PortfolioDetailPage({
                   <Icons.github className="h-4 w-4" />
                 </Link>
               )}
-
               {portfolio.twitter && (
                 <Link
                   href={portfolio.twitter}
@@ -127,7 +121,6 @@ export default async function PortfolioDetailPage({
                   <Icons.twitter className="h-4 w-4" />
                 </Link>
               )}
-
               {portfolio.linkedin && (
                 <Link
                   href={portfolio.linkedin}
@@ -140,12 +133,45 @@ export default async function PortfolioDetailPage({
               )}
             </div>
 
+            {/* GitHub Stats */}
+            {githubStats &&
+              (githubStats.totalStars > 0 || githubStats.followers > 0) && (
+                <div className="mt-7 border-t pt-6">
+                  <h3 className="mb-4 text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+                    GitHub Stats
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border bg-background p-3 text-center">
+                      <div className="flex items-center justify-center gap-1 text-amber-500">
+                        <Star className="h-3.5 w-3.5" />
+                        <span className="text-lg font-bold text-foreground">
+                          {githubStats!.totalStars.toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Total Stars
+                      </p>
+                    </div>
+                    <div className="rounded-xl border bg-background p-3 text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-lg font-bold text-foreground">
+                          {githubStats!.followers.toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Followers
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
             {/* Skills */}
             <div className="mt-7 border-t pt-6">
               <h3 className="mb-4 text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-                Skills & Tech
+                Skills &amp; Tech
               </h3>
-
               <div className="flex flex-wrap gap-2">
                 {portfolio.tags.map((tag) => (
                   <Tag key={tag} label={tag} />
@@ -158,7 +184,7 @@ export default async function PortfolioDetailPage({
         {/* Content */}
         <main className="min-w-0">
           <div className="overflow-hidden rounded-3xl bg-card/80 shadow-sm backdrop-blur">
-            <div className="sm-10 px-8 py-8 sm:px-10">
+            <div className="px-8 py-8 sm:px-10">
               <div className="prose prose-neutral dark:prose-invert prose-headings:scroll-mt-24 prose-pre:rounded-2xl prose-img:rounded-2xl max-w-none">
                 <MDXContent source={portfolio.content} />
               </div>
@@ -175,13 +201,11 @@ export default async function PortfolioDetailPage({
               <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
                 Explore More
               </p>
-
               <h2 className="mt-2 text-2xl font-bold tracking-tight">
                 Related Developers
               </h2>
             </div>
           </div>
-
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {relatedPortfolios.map((p) => (
               <PortfolioCard key={p.slug} portfolio={p} />

@@ -2,12 +2,35 @@
 
 import { useState } from "react"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { FilterBar } from "@/components/filter-bar"
+import { FilterBar, type SortOption } from "@/components/filter-bar"
 import { LibraryCard } from "@/components/library-card"
 import { Pagination } from "@/components/pagination"
 import type { Library } from "@/types"
 
 const ITEMS_PER_PAGE = 12
+
+function sortLibraries(items: Library[], sort: SortOption): Library[] {
+  switch (sort) {
+    case "newest":
+      return [...items].sort((a, b) => b.year - a.year)
+    case "oldest":
+      return [...items].sort((a, b) => a.year - b.year)
+    case "az":
+      return [...items].sort((a, b) => a.title.localeCompare(b.title))
+    case "za":
+      return [...items].sort((a, b) => b.title.localeCompare(a.title))
+    case "stars":
+      return [...items].sort(
+        (a, b) => (b.githubStats?.stars ?? 0) - (a.githubStats?.stars ?? 0)
+      )
+    case "forks":
+      return [...items].sort(
+        (a, b) => (b.githubStats?.forks ?? 0) - (a.githubStats?.forks ?? 0)
+      )
+    default:
+      return items
+  }
+}
 
 export function LibrariesClient({
   libraries,
@@ -17,10 +40,11 @@ export function LibrariesClient({
   allTags: string[]
 }) {
   const [filtered, setFiltered] = useState<Library[]>(libraries)
+  const [sort, setSort] = useState<SortOption>("newest")
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  
+
   const pageParam = searchParams.get("page")
   const currentPage = pageParam ? parseInt(pageParam, 10) : 1
 
@@ -52,9 +76,17 @@ export function LibrariesClient({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
+  function handleSort(newSort: SortOption) {
+    setSort(newSort)
+  }
+
+  const sorted = sortLibraries(filtered, sort)
+  const totalPages = Math.ceil(sorted.length / ITEMS_PER_PAGE)
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-  const paginatedLibraries = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  const paginatedLibraries = sorted.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE
+  )
 
   return (
     <div className="grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr]">
@@ -64,6 +96,8 @@ export function LibrariesClient({
           totalCount={libraries.length}
           filteredCount={filtered.length}
           onFilter={handleFilter}
+          onSort={handleSort}
+          sortOptions={["newest", "oldest", "az", "za", "stars", "forks"]}
         />
       </aside>
       <main>

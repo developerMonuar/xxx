@@ -8,11 +8,15 @@ interface PaginationProps {
   onPageChange: (page: number) => void
 }
 
-export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
+export function Pagination({
+  currentPage,
+  totalPages,
+  onPageChange,
+}: PaginationProps) {
   if (totalPages <= 1) return null
 
   return (
-    <div className="flex items-center justify-center space-x-4 mt-12">
+    <div className="mt-12 flex items-center justify-center space-x-4">
       <Button
         variant="outline"
         size="sm"
@@ -20,10 +24,10 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         disabled={currentPage <= 1}
         className="min-w-[100px]"
       >
-        <ChevronLeft className="h-4 w-4 mr-1" />
+        <ChevronLeft className="mr-1 h-4 w-4" />
         Previous
       </Button>
-      <div className="text-sm text-muted-foreground font-medium">
+      <div className="text-sm font-medium text-muted-foreground">
         Page {currentPage} of {totalPages}
       </div>
       <Button
@@ -34,7 +38,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         className="min-w-[100px]"
       >
         Next
-        <ChevronRight className="h-4 w-4 ml-1" />
+        <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
     </div>
   )

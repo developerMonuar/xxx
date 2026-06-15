@@ -7,11 +7,12 @@ import { MDXContent } from "@/components/mdx-content"
 import { Icons } from "@/components/icons"
 import { ToolCard } from "@/components/tool-card"
 import Link from "next/link"
+import Image from "next/image"
 
 export const dynamicParams = false
 
 export async function generateStaticParams() {
-  const tools = getTools()
+  const tools = await getTools()
   return tools.map((t) => ({ slug: t.slug }))
 }
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const resolvedParams = await params
-  const tool = getToolBySlug(resolvedParams.slug)
+  const tool = await getToolBySlug(resolvedParams.slug)
   if (!tool) return {}
   return {
     title: tool.title,
@@ -35,10 +36,11 @@ export default async function ToolDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const resolvedParams = await params
-  const tool = getToolBySlug(resolvedParams.slug)
+  const tool = await getToolBySlug(resolvedParams.slug)
   if (!tool) notFound()
 
-  const relatedTools = getRelatedItems(tool, getTools(), 3)
+  const allTools = await getTools()
+  const relatedTools = await getRelatedItems(tool, allTools, 3)
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -94,8 +96,11 @@ export default async function ToolDetailPage({
 
       {tool.coverImage && (
         <div className="mb-12 overflow-hidden rounded-2xl border border-border bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
+            width={1200}
+            height={600}
+            quality={80}
+            loading="lazy"
             src={tool.coverImage}
             alt={tool.title}
             className="w-full object-cover"

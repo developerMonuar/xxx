@@ -11,7 +11,7 @@ import Link from "next/link"
 export const dynamicParams = false
 
 export async function generateStaticParams() {
-  const libs = getLibraries()
+  const libs = await getLibraries()
   return libs.map((l) => ({ slug: l.slug }))
 }
 
@@ -21,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const resolvedParams = await params
-  const lib = getLibraryBySlug(resolvedParams.slug)
+  const lib = await getLibraryBySlug(resolvedParams.slug)
   if (!lib) return {}
   return {
     title: lib.title,
@@ -35,10 +35,11 @@ export default async function LibraryDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const resolvedParams = await params
-  const lib = getLibraryBySlug(resolvedParams.slug)
+  const lib = await getLibraryBySlug(resolvedParams.slug)
   if (!lib) notFound()
 
-  const relatedLibs = getRelatedItems(lib, getLibraries(), 3)
+  const allLibs = await getLibraries()
+  const relatedLibs = await getRelatedItems(lib, allLibs, 3)
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6">

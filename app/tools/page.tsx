@@ -10,9 +10,9 @@ export const metadata: Metadata = {
     "Browse free tools and utilities built by Bangladeshi developers.",
 }
 
-export default function ToolsPage() {
-  const tools = getTools()
-  const allTags = getAllTags()
+export default async function ToolsPage() {
+  const tools = await getTools()
+  const allTags = await getAllTags()
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -21,7 +21,13 @@ export default function ToolsPage() {
         subtitle="Free utilities, generators, and APIs to make your life easier."
         className="mb-8"
       />
-      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="py-12 text-center text-muted-foreground">
+            Loading...
+          </div>
+        }
+      >
         <ToolsClient tools={tools} allTags={allTags} />
       </Suspense>
     </div>

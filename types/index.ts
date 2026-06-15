@@ -1,3 +1,14 @@
+export interface GitHubRepoStats {
+  stars: number
+  forks: number
+  lastUpdated: string | null
+}
+
+export interface GitHubUserStats {
+  totalStars: number
+  followers: number
+}
+
 export interface Project {
   slug: string
   title: string
@@ -11,6 +22,7 @@ export interface Project {
   year: number
   coverImage?: string
   content: string
+  githubStats?: GitHubRepoStats
 }
 
 export interface Portfolio {
@@ -28,6 +40,7 @@ export interface Portfolio {
   featured: boolean
   year: number
   content: string
+  githubStats?: GitHubUserStats
 }
 
 export interface Tool {
@@ -43,6 +56,7 @@ export interface Tool {
   year: number
   coverImage?: string
   content: string
+  githubStats?: GitHubRepoStats
 }
 
 export interface Library {
@@ -56,6 +70,7 @@ export interface Library {
   featured: boolean
   year: number
   content: string
+  githubStats?: GitHubRepoStats
 }
 
 export type ContentType = "project" | "portfolio" | "tool" | "library"

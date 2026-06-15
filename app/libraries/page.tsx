@@ -10,9 +10,9 @@ export const metadata: Metadata = {
     "Browse open-source libraries and SDKs built by Bangladeshi developers.",
 }
 
-export default function LibrariesPage() {
-  const libraries = getLibraries()
-  const allTags = getAllTags()
+export default async function LibrariesPage() {
+  const libraries = await getLibraries()
+  const allTags = await getAllTags()
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -21,7 +21,13 @@ export default function LibrariesPage() {
         subtitle="Open-source npm packages, SDKs, and UI kits."
         className="mb-8"
       />
-      <Suspense fallback={<div className="py-12 text-center text-muted-foreground">Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="py-12 text-center text-muted-foreground">
+            Loading...
+          </div>
+        }
+      >
         <LibrariesClient libraries={libraries} allTags={allTags} />
       </Suspense>
     </div>
