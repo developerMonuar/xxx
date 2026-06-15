@@ -2,7 +2,6 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import type { Project, Portfolio, Tool, Library } from "@/types"
-import { fetchRepoStats, fetchUserStats } from "@/lib/github"
 
 const contentDir = path.join(process.cwd(), "content")
 
@@ -27,11 +26,12 @@ export async function getProjects(): Promise<Project[]> {
         "utf-8"
       )
       const { data, content } = matter(raw)
-      const githubStats =
-        data.githubStats ||
-        (data.github
-          ? await fetchRepoStats(data.github)
-          : { stars: 0, forks: 0, lastUpdated: null })
+      const githubStats = data.githubStats || {
+        stars: 0,
+        forks: 0,
+        lastUpdated: null,
+        language: null,
+      }
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -68,11 +68,11 @@ export async function getPortfolios(): Promise<Portfolio[]> {
         "utf-8"
       )
       const { data, content } = matter(raw)
-      const githubStats =
-        data.githubStats ||
-        (data.github
-          ? await fetchUserStats(data.github)
-          : { totalStars: 0, followers: 0 })
+      const githubStats = data.githubStats || {
+        totalStars: 0,
+        followers: 0,
+        publicRepos: 0,
+      }
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -108,11 +108,12 @@ export async function getTools(): Promise<Tool[]> {
     files.map(async (file) => {
       const raw = fs.readFileSync(path.join(contentDir, "tools", file), "utf-8")
       const { data, content } = matter(raw)
-      const githubStats =
-        data.githubStats ||
-        (data.github
-          ? await fetchRepoStats(data.github)
-          : { stars: 0, forks: 0, lastUpdated: null })
+      const githubStats = data.githubStats || {
+        stars: 0,
+        forks: 0,
+        lastUpdated: null,
+        language: null,
+      }
       return {
         slug: getSlug(file),
         title: data.title ?? "",
@@ -147,11 +148,12 @@ export async function getLibraries(): Promise<Library[]> {
         "utf-8"
       )
       const { data, content } = matter(raw)
-      const githubStats =
-        data.githubStats ||
-        (data.github
-          ? await fetchRepoStats(data.github)
-          : { stars: 0, forks: 0, lastUpdated: null })
+      const githubStats = data.githubStats || {
+        stars: 0,
+        forks: 0,
+        lastUpdated: null,
+        language: null,
+      }
       return {
         slug: getSlug(file),
         title: data.title ?? "",

@@ -11,7 +11,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "enrich": "tsx scripts/enrich-data.ts"
+    "enrich": "node scripts/enrich-stats.js",
+    "enrich:full": "ENRICH_MODE=full node scripts/enrich-stats.js"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

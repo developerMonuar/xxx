@@ -1,0 +1,91 @@
+name: Enrich GitHub Stats
+
+on:
+  # PR flow — enrich stats before merge so reviewers see live data
+  pull_request:
+    paths:
+      - 'content/**/*.mdx'
+      - 'content/**/*.md'
+    types: [opened, synchronize]
+
+  # Post-merge flow — enrich after landing on main
+  push:
+    branches: [main]
+    paths:
+      - 'content/**/*.mdx'
+      - 'content/**/*.md'
+
+  # Weekly refresh — keep stats fresh even without new submissions
+  schedule:
+    - cron: '0 3 * * 0'
+
+  # Manual trigger with mode selector
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode'
+        required: true
+        default: 'changed'
+        type: choice
+        options:
+          - changed
+          - full
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      # ── 1. Checkout ──
+      # PR: checkout the PR branch so the bot commit lands on the PR
+      # Push/schedule/dispatch: checkout main
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || '' }}
+          fetch-depth: 2
+          token: ${{ secrets.GH_PAT }}
+
+      # ── 2. Setup Node.js ──
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # ── 3. Install dependencies ──
+      - name: Install dependencies
+        run: npm ci
+
+      # ── 4. Detect which files to process ──
+      - name: Detect changed MDX files
+        id: detect
+        run: |
+          if [[ "${{ github.event_name }}" == "schedule" ]] || [[ "${{ github.event.inputs.mode }}" == "full" ]]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "📦 Running in FULL mode — all MDX files will be processed"
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -E '^content/.*\.(mdx|md)$' | tr '\n' ',' | sed 's/,$//')
+            echo "changed_files=$CHANGED" >> "$GITHUB_OUTPUT"
+            echo "mode=changed" >> "$GITHUB_OUTPUT"
+            echo "📝 Changed files: $CHANGED"
+          fi
+
+      # ── 5. Run enrichment script ──
+      - name: Run enrichment script
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          ENRICH_MODE: ${{ steps.detect.outputs.mode }}
+          CHANGED_FILES: ${{ steps.detect.outputs.changed_files }}
+        run: node scripts/enrich-stats.js
+
+      # ── 6. Commit updated files ──
+      - name: Commit enriched stats
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore(stats): auto-enrich GitHub stats [skip ci]'
+          file_pattern: 'content/**/*.mdx content/**/*.md'
+          commit_user_name: 'browse-bot'
+          commit_user_email: 'bot@browse.pro.bd'

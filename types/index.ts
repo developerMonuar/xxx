@@ -2,11 +2,13 @@ export interface GitHubRepoStats {
   stars: number
   forks: number
   lastUpdated: string | null
+  language: string | null
 }
 
 export interface GitHubUserStats {
   totalStars: number
   followers: number
+  publicRepos: number
 }
 
 export interface Project {
